@@ -504,3 +504,81 @@ a los demás integrantes.
 - Utilizar bases de datos individuales para pruebas.
 - Utilizar tienda_integracion para las pruebas grupales.
 - Avisar al equipo antes de modificar estos contratos.
+
+
+## 13. Uso de los middlewares de seguridad
+
+Los middlewares de autenticación y autorización son
+responsabilidad del integrante 1 y están disponibles
+para todos los integrantes.
+
+### Importaciones
+
+const { verificarToken } = require('../middlewares/authMiddleware');
+const { verificarRol } = require('../middlewares/roleMiddleware');
+
+### Proteger una ruta administrativa
+
+router.post(
+    '/',
+    verificarToken,
+    verificarRol('admin'),
+    controlador
+);
+
+### Proteger una ruta de clientes
+
+router.post(
+    '/',
+    verificarToken,
+    verificarRol('cliente'),
+    controlador
+);
+
+### Permitir ambos roles
+
+router.get(
+    '/',
+    verificarToken,
+    verificarRol('admin', 'cliente'),
+    controlador
+);
+
+### Obtener los datos del usuario autenticado
+
+req.usuario.id
+req.usuario.rol
+
+### Respuestas de seguridad
+
+- 401: Token ausente, inválido o expirado.
+- 403: Usuario autenticado sin permisos suficientes.
+
+El middleware verificarToken siempre debe ejecutarse
+antes de verificarRol.
+
+Las rutas públicas no necesitan estos middlewares.
+
+### Endpoints que requieren protección
+
+Integrante 2:
+
+- POST /productos: admin.
+- PUT /productos/:id: admin.
+- DELETE /productos/:id: admin.
+
+Integrante 3:
+
+- POST /pedidos: cliente.
+- GET /pedidos/mis-pedidos: cliente.
+
+Integrante 4:
+
+- GET /pedidos: admin.
+- PUT /pedidos/:id/estado: admin.
+
+Cada integrante debe generar sus tokens mediante
+el endpoint POST /auth/login de su propio backend.
+
+Los usuarios registrados públicamente siempre
+tendrán el rol cliente.
