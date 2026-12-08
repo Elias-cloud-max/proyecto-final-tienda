@@ -26,6 +26,7 @@ app.get('/', (req, res) => {
 // Rutas de autenticación - Integrante 1
 
 // Rutas de productos - Integrante 2
+app.use('/productos', require('./routes/productoRoutes'));
 
 // Rutas de pedidos - Integrante 3
 
