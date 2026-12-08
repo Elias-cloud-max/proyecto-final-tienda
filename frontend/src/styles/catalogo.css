@@ -1,0 +1,250 @@
+/* Estilos generales del catálogo - Integrante 2 */
+
+.catalogo,
+.detalle {
+    padding: 32px 20px 48px;
+    text-align: left;
+}
+
+.catalogo__encabezado h1 {
+    margin: 0 0 4px;
+    color: var(--text-h);
+}
+
+.catalogo__encabezado p {
+    margin: 0 0 24px;
+}
+
+/* Filtros */
+.catalogo__filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.catalogo__buscar,
+.catalogo__categoria,
+.detalle__compra input {
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text-h);
+}
+
+.catalogo__buscar {
+    flex: 1 1 260px;
+}
+
+.catalogo__categoria {
+    flex: 0 1 220px;
+}
+
+.catalogo__buscar:focus,
+.catalogo__categoria:focus,
+.detalle__compra input:focus {
+    outline: 2px solid var(--accent-border);
+    outline-offset: 1px;
+}
+
+.catalogo__resultados {
+    margin: 0 0 12px;
+    font-size: 0.85rem;
+}
+
+.catalogo__estado {
+    padding: 40px 0;
+    text-align: center;
+}
+
+.catalogo__estado--error {
+    color: #dc2626;
+}
+
+/* Rejilla de productos */
+.catalogo__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+/* Tarjeta de producto */
+.producto-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.producto-card:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+}
+
+.producto-card__enlace {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.producto-card__imagen,
+.detalle__imagen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--code-bg);
+    aspect-ratio: 1 / 1;
+}
+
+.producto-card__imagen img,
+.detalle__imagen img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.producto-card__sin-imagen {
+    font-size: 0.85rem;
+    opacity: 0.7;
+}
+
+.producto-card__contenido {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px 16px;
+}
+
+.producto-card__nombre {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--text-h);
+}
+
+.producto-card__precio {
+    margin: 0;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.producto-categoria {
+    align-self: flex-start;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    text-transform: capitalize;
+    color: var(--accent);
+    background: var(--accent-bg);
+}
+
+.producto-stock {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #16a34a;
+}
+
+.producto-stock--agotado {
+    color: #dc2626;
+}
+
+/* Botones */
+.boton {
+    font: inherit;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+}
+
+.boton:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+.boton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.boton--secundario {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+}
+
+/* Detalle del producto */
+.detalle__volver {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.detalle__contenido {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+}
+
+.detalle__imagen {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.detalle__info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.detalle__info h1 {
+    margin: 0;
+    color: var(--text-h);
+}
+
+.detalle__precio {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.detalle__descripcion {
+    margin: 0;
+    white-space: pre-line;
+}
+
+.detalle__compra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.detalle__compra input {
+    width: 80px;
+}
+
+.detalle__mensaje {
+    margin: 0;
+    color: #16a34a;
+}
+
+.detalle__aviso {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+    .detalle__contenido {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
