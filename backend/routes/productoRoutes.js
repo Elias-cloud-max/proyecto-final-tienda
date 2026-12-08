@@ -10,12 +10,13 @@ const {
 } = require('../controllers/productoController');
 
 // Middlewares de autenticación y roles - Integrante 1
-const authMiddleware = require('../middlewares/authMiddleware');
-const roleMiddleware = require('../middlewares/roleMiddleware');
+const { verificarToken } = require('../middlewares/authMiddleware');
+const { verificarRol } = require('../middlewares/roleMiddleware');
 
 const subirImagen = require('../middlewares/uploadMiddleware');
 
-const soloAdmin = [authMiddleware, roleMiddleware('admin')];
+// verificarToken siempre antes de verificarRol
+const soloAdmin = [verificarToken, verificarRol('admin')];
 
 // Rutas públicas
 router.get('/', obtenerProductos);
