@@ -1,3 +1,4 @@
+//const adminPedidoRoutes = require('./routes/adminPedidoRoutes');
 
 require('dotenv').config();
 
@@ -36,6 +37,7 @@ app.use('/productos', productoRoutes);
 // Rutas de pedidos - Integrante 3
 
 // Rutas administrativas de pedidos - Integrante 4
+//app.use('/pedidos', adminPedidoRoutes);
 
 // Manejo de rutas no encontradas
 app.use((req, res) => {
