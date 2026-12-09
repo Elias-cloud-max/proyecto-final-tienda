@@ -601,3 +601,134 @@
         width: 100%;
     }
 }
+
+
+/* =========================================
+   GESTION ADMINISTRATIVA DE PEDIDOS
+   ========================================= */
+
+.admin-order-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Informacion del cliente */
+
+.admin-order-client {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-order-client small {
+    font-size: 12px;
+    color: #64748b;
+    overflow-wrap: anywhere;
+}
+
+/* Productos del pedido */
+
+.admin-order-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 150px;
+}
+
+.admin-order-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-order-item strong {
+    font-size: 13px;
+}
+
+.admin-order-item small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Estados de pedidos */
+
+.admin-order-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.admin-order-status.pendiente {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.admin-order-status.enviado {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.admin-order-status.entregado {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+/* Selector de estado */
+
+.admin-status-select {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: white;
+    color: #334155;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.admin-status-select:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+.admin-status-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Filtros */
+
+.admin-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Diseno responsivo */
+
+@media (max-width: 768px) {
+
+    .admin-order-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-filters {
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .admin-order-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-filters .admin-search,
+    .admin-filters .admin-status-select {
+        width: 100%;
+    }
+}

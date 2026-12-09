@@ -16,10 +16,11 @@ import Registro from './pages/Registro';
 
 import AdminPanel from './pages/admin/AdminPanel';
 import AdminProductos from './pages/admin/AdminProductos';
+import AdminPedidos from './pages/admin/AdminPedidos';
 
-// Componente provisional para las pantallas
-// que estan desarrollando los demas integrantes
+// Componente provisional
 function PaginaProvisional({ titulo, descripcion }) {
+
     return (
         <main style={{
             padding: '60px 20px',
@@ -110,9 +111,7 @@ function App() {
                         path="/admin"
                         element={
                             <ProtectedRoute roles={['admin']}>
-
                                 <AdminPanel />
-
                             </ProtectedRoute>
                         }
                     />
@@ -121,9 +120,7 @@ function App() {
                         path="/admin/productos"
                         element={
                             <ProtectedRoute roles={['admin']}>
-
                                 <AdminProductos />
-
                             </ProtectedRoute>
                         }
                     />
@@ -132,12 +129,7 @@ function App() {
                         path="/admin/pedidos"
                         element={
                             <ProtectedRoute roles={['admin']}>
-
-                                <PaginaProvisional
-                                    titulo="Administrar pedidos"
-                                    descripcion="Modulo en desarrollo."
-                                />
-
+                                <AdminPedidos />
                             </ProtectedRoute>
                         }
                     />
