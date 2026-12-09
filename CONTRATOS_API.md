@@ -582,3 +582,89 @@ el endpoint POST /auth/login de su propio backend.
 
 Los usuarios registrados públicamente siempre
 tendrán el rol cliente.
+
+
+## 14. Servicios compartidos del frontend
+
+### Servicio general de la API
+
+Archivo: frontend/src/services/api.js
+
+Exportaciones:
+
+- API_URL
+- peticionAPI(ruta, opciones)
+
+La funcion peticionAPI agrega automaticamente el token JWT,
+procesa las respuestas JSON y maneja los errores HTTP.
+
+Tambien admite FormData para la subida de imagenes.
+
+Ejemplos:
+
+Consultar productos:
+
+const productos = await peticionAPI('/productos');
+
+Consultar pedidos del cliente:
+
+const pedidos = await peticionAPI('/pedidos/mis-pedidos');
+
+Crear un pedido:
+
+const pedido = await peticionAPI('/pedidos', {
+    method: 'POST',
+    body: JSON.stringify({ items })
+});
+
+Para enviar imagenes mediante FormData, no establecer
+manualmente el encabezado Content-Type.
+
+### Contexto de autenticacion
+
+Archivo: frontend/src/context/AuthContext.jsx
+
+Exportaciones:
+
+- AuthProvider
+- useAuth
+
+Propiedades y funciones disponibles:
+
+- usuario
+- token
+- cargando
+- login(email, password)
+- registro(nombre, email, password)
+- logout()
+
+Ejemplo:
+
+const { usuario, token, logout } = useAuth();
+
+### Proteccion de rutas
+
+Archivo: frontend/src/components/ProtectedRoute.jsx
+
+El componente recibe una propiedad roles con los roles
+permitidos para acceder a una pantalla.
+
+Ejemplo:
+
+<ProtectedRoute roles={['admin']}>
+    <Admin />
+</ProtectedRoute>
+
+### Integracion de App.jsx
+
+El archivo App.jsx contiene la navegacion general,
+AuthProvider y las rutas publicas y privadas.
+
+Las pantallas provisionales seran sustituidas por los
+componentes definitivos de cada integrante.
+
+El CartProvider del integrante 3 debe colocarse dentro
+del AuthProvider, envolviendo Navbar y Routes.
+
+Cualquier modificacion de App.jsx debe coordinarse
+con el integrante 1 para evitar conflictos.

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { API_URL } from '../services/api';
+﻿import { useEffect, useState } from 'react';
+import { peticionAPI } from '../services/api';
 
 function MisPedidos() {
     const [pedidos, setPedidos] = useState([]);
@@ -9,20 +9,7 @@ function MisPedidos() {
     useEffect(() => {
         const obtenerPedidos = async () => {
             try {
-                const token = localStorage.getItem('techstore_token');
-
-                const respuesta = await fetch(`${API_URL}/pedidos/mis-pedidos`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                });
-
-                const datos = await respuesta.json();
-
-                if (!respuesta.ok) {
-                    throw new Error(datos.mensaje || 'No se pudieron cargar los pedidos');
-                }
-
+                const datos = await peticionAPI('/pedidos/mis-pedidos');
                 setPedidos(datos);
             } catch (error) {
                 setError(error.message);
@@ -52,13 +39,15 @@ function MisPedidos() {
                 pedidos.map((pedido) => (
                     <article key={pedido._id}>
                         <h2>Pedido #{pedido._id.slice(-6)}</h2>
-                        <p>Fecha: {new Date(pedido.fecha).toLocaleDateString()}</p>
+                        <p>
+                            Fecha: {new Date(pedido.fecha).toLocaleDateString()}
+                        </p>
                         <p>Estado: {pedido.estado}</p>
 
                         {pedido.items.map((item, index) => (
                             <p key={index}>
                                 {item.nombre} - Cantidad: {item.cantidad}
-                                - RD$ {item.precio.toFixed(2)}
+                                {' - '}RD$ {item.precio.toFixed(2)}
                             </p>
                         ))}
 

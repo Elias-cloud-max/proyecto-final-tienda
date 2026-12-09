@@ -1,6 +1,7 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { API_URL } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { peticionAPI } from '../services/api';
 
 function Carrito() {
     const {
@@ -12,6 +13,8 @@ function Carrito() {
         vaciarCarrito
     } = useCart();
 
+    const { usuario } = useAuth();
+
     const [procesando, setProcesando] = useState(false);
     const [mensaje, setMensaje] = useState('');
     const [error, setError] = useState('');
@@ -20,22 +23,21 @@ function Carrito() {
         setMensaje('');
         setError('');
 
-        const token = localStorage.getItem('techstore_token');
-
-        if (!token) {
+        if (!usuario) {
             setError('Debes iniciar sesión para realizar una compra.');
+            return;
+        }
+
+        if (carrito.length === 0) {
+            setError('Tu carrito está vacío.');
             return;
         }
 
         setProcesando(true);
 
         try {
-            const respuesta = await fetch(`${API_URL}/pedidos`, {
+            await peticionAPI('/pedidos', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
-                },
                 body: JSON.stringify({
                     items: carrito.map((producto) => ({
                         producto: producto._id,
@@ -43,12 +45,6 @@ function Carrito() {
                     }))
                 })
             });
-
-            const datos = await respuesta.json();
-
-            if (!respuesta.ok) {
-                throw new Error(datos.mensaje || 'No se pudo realizar el pedido.');
-            }
 
             vaciarCarrito();
             setMensaje('¡Compra realizada correctamente! Tu pedido ha sido registrado.');
@@ -67,6 +63,7 @@ function Carrito() {
                 <p>Agrega productos para comenzar tu compra.</p>
 
                 {mensaje && <p>{mensaje}</p>}
+                {error && <p>{error}</p>}
             </main>
         );
     }
@@ -111,7 +108,9 @@ function Carrito() {
                         Subtotal: RD$ {(producto.precio * producto.cantidad).toFixed(2)}
                     </p>
 
-                    <button onClick={() => quitarDelCarrito(producto._id)}>
+                    <button
+                        onClick={() => quitarDelCarrito(producto._id)}
+                    >
                         Eliminar
                     </button>
                 </article>
@@ -122,11 +121,17 @@ function Carrito() {
             {error && <p>{error}</p>}
             {mensaje && <p>{mensaje}</p>}
 
-            <button onClick={vaciarCarrito} disabled={procesando}>
+            <button
+                onClick={vaciarCarrito}
+                disabled={procesando}
+            >
                 Vaciar carrito
             </button>
 
-            <button onClick={finalizarCompra} disabled={procesando}>
+            <button
+                onClick={finalizarCompra}
+                disabled={procesando}
+            >
                 {procesando ? 'Procesando compra...' : 'Finalizar compra'}
             </button>
         </main>
