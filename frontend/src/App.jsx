@@ -14,6 +14,9 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Registro from './pages/Registro';
 
+import AdminPanel from './pages/admin/AdminPanel';
+import AdminProductos from './pages/admin/AdminProductos';
+
 // Componente provisional para las pantallas
 // que estan desarrollando los demas integrantes
 function PaginaProvisional({ titulo, descripcion }) {
@@ -108,10 +111,7 @@ function App() {
                         element={
                             <ProtectedRoute roles={['admin']}>
 
-                                <PaginaProvisional
-                                    titulo="Panel administrativo"
-                                    descripcion="Bienvenido al panel de administracion de TechStore."
-                                />
+                                <AdminPanel />
 
                             </ProtectedRoute>
                         }
@@ -122,10 +122,7 @@ function App() {
                         element={
                             <ProtectedRoute roles={['admin']}>
 
-                                <PaginaProvisional
-                                    titulo="Administrar productos"
-                                    descripcion="Modulo en desarrollo."
-                                />
+                                <AdminProductos />
 
                             </ProtectedRoute>
                         }

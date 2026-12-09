@@ -1,0 +1,603 @@
+
+/* =========================================
+   TECHSTORE - PANEL ADMINISTRATIVO
+   ========================================= */
+
+/* Estructura general */
+
+.admin-layout {
+    display: flex;
+    min-height: calc(100vh - 70px);
+    width: 100%;
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+.admin-layout * {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   MENU LATERAL
+   ========================================= */
+
+.admin-sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background-color: #0f172a;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 20px;
+}
+
+.admin-brand {
+    margin-bottom: 35px;
+    padding: 0 10px;
+}
+
+.admin-brand h2 {
+    margin: 0 0 5px;
+    font-size: 26px;
+    font-weight: 700;
+    color: white;
+}
+
+.admin-brand span {
+    font-size: 12px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.admin-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.admin-nav a {
+    display: block;
+    padding: 14px 16px;
+    color: #cbd5e1;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+.admin-nav a:hover {
+    background-color: #1e293b;
+    color: white;
+}
+
+.admin-nav a.active {
+    background-color: #2563eb;
+    color: white;
+}
+
+.admin-user {
+    margin-top: auto;
+    padding: 22px 10px 0;
+    border-top: 1px solid #334155;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-user strong {
+    font-size: 14px;
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+.admin-user span {
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+/* =========================================
+   CONTENIDO PRINCIPAL
+   ========================================= */
+
+.admin-content {
+    flex: 1;
+    min-width: 0;
+    padding: 35px;
+}
+
+.admin-header {
+    margin-bottom: 30px;
+}
+
+.admin-header h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: #0f172a;
+}
+
+.admin-header p {
+    margin: 0;
+    font-size: 15px;
+    color: #64748b;
+}
+
+.admin-header-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+/* =========================================
+   TARJETAS DE ESTADISTICAS
+   ========================================= */
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.admin-stat-card {
+    background-color: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border-left: 4px solid #2563eb;
+}
+
+.admin-stat-card h3 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+    margin: 0 0 15px;
+}
+
+.admin-stat-card strong {
+    font-size: 28px;
+    color: #0f172a;
+    overflow-wrap: anywhere;
+}
+
+.admin-stat-card.purple {
+    border-left-color: #7c3aed;
+}
+
+.admin-stat-card.orange {
+    border-left-color: #f59e0b;
+}
+
+.admin-stat-card.green {
+    border-left-color: #16a34a;
+}
+
+/* =========================================
+   SECCIONES
+   ========================================= */
+
+.admin-section {
+    background-color: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.admin-section h2 {
+    margin: 0 0 20px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.admin-section p {
+    color: #64748b;
+}
+
+.admin-section .admin-header-actions {
+    margin-bottom: 20px;
+}
+
+.admin-section .admin-header-actions h2 {
+    margin: 0;
+}
+
+/* =========================================
+   BOTONES
+   ========================================= */
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: #2563eb;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.admin-btn:hover {
+    background-color: #1d4ed8;
+    color: white;
+}
+
+.admin-btn-secondary {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+
+.admin-btn-secondary:hover {
+    background-color: #cbd5e1;
+    color: #0f172a;
+}
+
+.admin-btn-edit {
+    background-color: #e0e7ff;
+    color: #3730a3;
+}
+
+.admin-btn-edit:hover {
+    background-color: #c7d2fe;
+    color: #312e81;
+}
+
+.admin-btn-danger {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.admin-btn-danger:hover {
+    background-color: #dc2626;
+    color: white;
+}
+
+.admin-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   TABLA DE PRODUCTOS
+   ========================================= */
+
+.admin-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.admin-table th {
+    background-color: #f8fafc;
+    color: #475569;
+    padding: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+}
+
+.admin-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.admin-table-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* Imagenes de productos */
+
+.admin-product-image {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background-color: white;
+}
+
+.admin-no-image {
+    width: 65px;
+    height: 65px;
+    background-color: #f1f5f9;
+    color: #64748b;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* Categorias */
+
+.admin-category {
+    display: inline-block;
+    padding: 5px 10px;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Estados del inventario */
+
+.admin-stock {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.admin-stock.disponible {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.admin-stock.bajo {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.admin-stock.agotado {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* =========================================
+   FORMULARIO DE PRODUCTOS
+   ========================================= */
+
+.admin-form {
+    width: 100%;
+}
+
+.admin-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.admin-field-full {
+    grid-column: 1 / -1;
+}
+
+.admin-field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.admin-field input,
+.admin-field textarea,
+.admin-search {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: white;
+    color: #0f172a;
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.admin-field input,
+.admin-field textarea {
+    width: 100%;
+}
+
+.admin-field input:focus,
+.admin-field textarea:focus,
+.admin-search:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+.admin-field textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.admin-field small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.admin-field input[type="file"] {
+    background-color: #f8fafc;
+    padding: 15px;
+    cursor: pointer;
+}
+
+.admin-field input[type="file"]::file-selector-button {
+    border: none;
+    border-radius: 6px;
+    background-color: #e2e8f0;
+    color: #334155;
+    padding: 10px 14px;
+    margin-right: 12px;
+    cursor: pointer;
+}
+
+.admin-image-preview {
+    width: 180px;
+    height: 180px;
+    max-width: 100%;
+    object-fit: contain;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background-color: white;
+}
+
+/* =========================================
+   MENSAJES
+   ========================================= */
+
+.admin-message {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.admin-message.success {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.admin-message.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* Estado vacio */
+
+.admin-empty {
+    padding: 60px 20px;
+    text-align: center;
+    color: #64748b;
+}
+
+.admin-empty h3 {
+    margin: 0 0 12px;
+    color: #334155;
+    font-size: 18px;
+}
+
+.admin-empty p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Buscador */
+
+.admin-search {
+    width: 250px;
+    max-width: 100%;
+}
+
+/* =========================================
+   DISENO RESPONSIVO
+   ========================================= */
+
+@media (max-width: 1200px) {
+
+    .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-content {
+        padding: 25px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .admin-layout {
+        flex-direction: column;
+    }
+
+    .admin-sidebar {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .admin-brand {
+        margin-bottom: 20px;
+    }
+
+    .admin-nav {
+        gap: 5px;
+    }
+
+    .admin-user {
+        margin-top: 20px;
+    }
+
+    .admin-content {
+        padding: 20px;
+    }
+
+    .admin-header h1 {
+        font-size: 25px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .admin-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-search {
+        width: 100%;
+    }
+
+    .admin-table-actions {
+        flex-direction: column;
+    }
+
+    .admin-section {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .admin-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-content {
+        padding: 15px;
+    }
+
+    .admin-header-actions {
+        align-items: stretch;
+    }
+
+    .admin-header-actions > .admin-btn {
+        width: 100%;
+    }
+}
