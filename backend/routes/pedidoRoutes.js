@@ -7,12 +7,12 @@ const {
     obtenerMisPedidos
 } = require('../controllers/pedidoController');
 
-const authMiddleware = require('../middlewares/authMiddleware');
+const { verificarToken } = require('../middlewares/authMiddleware');
 
 // Crear un pedido (requiere autenticación)
-router.post('/', authMiddleware, crearPedido);
+router.post('/', verificarToken, crearPedido);
 
 // Consultar historial propio (requiere autenticación)
-router.get('/mis-pedidos', authMiddleware, obtenerMisPedidos);
+router.get('/mis-pedidos', verificarToken, obtenerMisPedidos);
 
 module.exports = router;
