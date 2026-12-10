@@ -1,4 +1,3 @@
-
 # TechStore - Contratos de la API
 
 ## 1. Configuración general
@@ -13,11 +12,13 @@
 - Backend: http://localhost:3000
 - Frontend: http://localhost:5173
 
+Se recomienda MongoDB Atlas porque el módulo de pedidos utiliza transacciones de MongoDB.
+
 ## 2. Modelos de datos
 
 ### Usuario
 
-Archivo: backend/models/Usuario.js
+Archivo: `backend/models/Usuario.js`
 
 | Campo | Tipo | Condición |
 |---|---|---|
@@ -28,13 +29,11 @@ Archivo: backend/models/Usuario.js
 | rol | String | cliente o admin |
 | fechaRegistro | Date | Automático |
 
-El rol predeterminado será cliente.
-El registro público no permitirá crear administradores.
-La contraseña nunca se devolverá al frontend.
+El rol predeterminado es cliente. El registro público no permite crear administradores. La contraseña no se devuelve al frontend.
 
 ### Producto
 
-Archivo: backend/models/Producto.js
+Archivo: `backend/models/Producto.js`
 
 | Campo | Tipo | Condición |
 |---|---|---|
@@ -47,17 +46,17 @@ Archivo: backend/models/Producto.js
 | imagen | String | Ruta de la imagen |
 | fechaCreacion | Date | Automático |
 
-Las imágenes se guardarán en backend/uploads.
+Las imágenes se guardan en `backend/uploads/`.
 
 Ejemplo de ruta almacenada:
 
-/uploads/mouse.jpg
+`/uploads/mouse.jpg`
 
-El frontend construirá la URL completa utilizando API_URL.
+El frontend utiliza `API_URL` para construir la URL completa de la imagen.
 
 ### Pedido
 
-Archivo: backend/models/Pedido.js
+Archivo: `backend/models/Pedido.js`
 
 | Campo | Tipo | Condición |
 |---|---|---|
@@ -68,7 +67,7 @@ Archivo: backend/models/Pedido.js
 | estado | String | pendiente, enviado o entregado |
 | fecha | Date | Automático |
 
-Cada elemento de items tendrá:
+Cada elemento de `items` contiene:
 
 | Campo | Tipo |
 |---|---|
@@ -77,113 +76,126 @@ Cada elemento de items tendrá:
 | precio | Number |
 | cantidad | Number |
 
-El estado inicial será pendiente.
+El estado inicial del pedido es `pendiente`.
 
 ## 3. Endpoints de la API
 
+### Autenticación
+
 | Método | Ruta | Acceso |
 |---|---|---|
-| POST | /auth/registro | Público |
-| POST | /auth/login | Público |
-| GET | /productos | Público |
-| GET | /productos/:id | Público |
-| POST | /productos | Admin |
-| PUT | /productos/:id | Admin |
-| DELETE | /productos/:id | Admin |
-| POST | /pedidos | Cliente |
-| GET | /pedidos/mis-pedidos | Cliente |
-| GET | /pedidos | Admin |
-| PUT | /pedidos/:id/estado | Admin |
+| POST | `/auth/registro` | Público |
+| POST | `/auth/login` | Público |
+
+### Productos
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | `/productos` | Público |
+| GET | `/productos/:id` | Público |
+| POST | `/productos` | Administrador |
+| PUT | `/productos/:id` | Administrador |
+| DELETE | `/productos/:id` | Administrador |
+
+### Pedidos
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| POST | `/pedidos` | Usuario autenticado |
+| GET | `/pedidos/mis-pedidos` | Usuario autenticado |
+| GET | `/pedidos/admin` | Administrador |
+| PATCH | `/pedidos/admin/:id/estado` | Administrador |
+
+Las rutas administrativas requieren autenticación y autorización mediante el rol `admin`.
+
+Las rutas de creación e historial de pedidos requieren un token válido. Actualmente no aplican una restricción explícita de rol `cliente` en el backend.
 
 ## 4. Autenticación
 
 ### Registro
 
-POST /auth/registro
+`POST /auth/registro`
 
 Petición JSON:
 
+```json
 {
-    "nombre": "Juan Perez",
-    "email": "juan@correo.com",
-    "password": "juan123"
+  "nombre": "Juan Perez",
+  "email": "juan@correo.com",
+  "password": "juan123"
 }
+```
 
-Respuesta: 201 Created
+Respuesta: `201 Created`.
 
-{
-    "mensaje": "Usuario registrado correctamente"
-}
+El registro crea usuarios con rol `cliente`.
 
 ### Inicio de sesión
 
-POST /auth/login
+`POST /auth/login`
 
 Petición JSON:
 
+```json
 {
-    "email": "juan@correo.com",
-    "password": "juan123"
+  "email": "juan@correo.com",
+  "password": "juan123"
 }
+```
 
-Respuesta: 200 OK
+Respuesta: `200 OK`.
 
-{
-    "token": "TOKEN_JWT",
-    "usuario": {
-        "_id": "ID_USUARIO",
-        "nombre": "Juan Perez",
-        "email": "juan@correo.com",
-        "rol": "cliente"
-    }
-}
+Devuelve un token JWT y los datos públicos del usuario.
 
 ### Contenido del JWT
 
-{
-    "id": "ID_USUARIO",
-    "rol": "cliente"
-}
+El token contiene el identificador del usuario y su rol.
 
-Duración propuesta del token: 24 horas.
+La duración configurada es de 24 horas.
 
 ### Peticiones protegidas
 
 Enviar el encabezado:
 
+```text
 Authorization: Bearer TOKEN_JWT
+```
 
-El middleware de autenticación colocará los datos
-verificados del usuario en req.usuario.
+El middleware de autenticación coloca los datos verificados del usuario en:
 
-Ejemplo:
+- `req.usuario.id`
+- `req.usuario.rol`
 
-req.usuario.id
-req.usuario.rol
+Archivos relacionados:
+
+- `backend/middlewares/authMiddleware.js`
+- `backend/middlewares/roleMiddleware.js`
 
 ## 5. Productos
 
 ### Listado
 
-GET /productos
+`GET /productos`
 
-Devuelve un arreglo de productos.
+Devuelve los productos disponibles.
 
 ### Búsqueda y filtro
 
-GET /productos?buscar=mouse&categoria=accesorios
+`GET /productos?buscar=mouse&categoria=perifericos`
+
+Permite buscar por nombre o descripción y filtrar por categoría.
 
 ### Detalle
 
-GET /productos/:id
+`GET /productos/:id`
 
-Devuelve un objeto con los datos del producto.
+Devuelve los datos de un producto específico.
 
 ### Crear producto
 
-POST /productos
+`POST /productos`
 
-Formato: multipart/form-data
+Formato: `multipart/form-data`.
 
 Campos:
 
@@ -192,96 +204,109 @@ Campos:
 - precio
 - categoria
 - stock
-- imagen (archivo)
+- imagen
 
-El nombre del campo de Multer será imagen.
+El nombre del campo de Multer es `imagen`.
 
-Devuelve el producto creado con código 201.
+Solo los administradores pueden crear productos.
 
 ### Actualizar producto
 
-PUT /productos/:id
+`PUT /productos/:id`
 
-Formato: multipart/form-data
+Formato: `multipart/form-data`.
 
-Utiliza los mismos campos de creación.
+Utiliza los mismos campos de creación. Si no se envía una imagen nueva, se conserva la anterior.
 
-Si no se envía una nueva imagen, se conserva
-la imagen anterior.
-
-Devuelve el producto actualizado con código 200.
+Solo los administradores pueden actualizar productos.
 
 ### Eliminar producto
 
-DELETE /productos/:id
+`DELETE /productos/:id`
 
-Respuesta:
-
-{
-    "mensaje": "Producto eliminado correctamente"
-}
+Solo los administradores pueden eliminar productos.
 
 ## 6. Carrito y pedidos
 
+### Carrito de compras
+
+El carrito se administra desde el frontend mediante `CartContext`.
+
+Permite:
+
+- Agregar productos.
+- Actualizar cantidades.
+- Eliminar productos.
+- Calcular el total.
+- Consultar la cantidad total de artículos.
+- Conservar los productos al recargar la página mediante localStorage.
+
 ### Crear pedido
 
-POST /pedidos
+`POST /pedidos`
+
+Requiere autenticación mediante JWT.
 
 Petición JSON:
 
+```json
 {
-    "items": [
-        {
-            "producto": "ID_PRODUCTO",
-            "cantidad": 2
-        }
-    ]
+  "items": [
+    {
+      "producto": "ID_PRODUCTO",
+      "cantidad": 2
+    }
+  ]
 }
+```
 
-El backend debe:
+El backend realiza las siguientes operaciones:
 
-- Identificar al usuario mediante el token.
-- Validar que existan los productos.
-- Validar que las cantidades sean enteros positivos.
-- Validar el stock disponible de todos los productos.
-- Agrupar cantidades de productos repetidos.
-- Obtener los precios desde MongoDB.
-- Calcular el total.
-- Descontar el stock.
-- Crear el pedido con estado pendiente.
+1. Identifica al usuario autenticado.
+2. Valida que existan los productos.
+3. Valida que las cantidades sean enteros positivos.
+4. Agrupa cantidades de productos repetidos.
+5. Comprueba el stock disponible.
+6. Obtiene los precios directamente desde MongoDB.
+7. Calcula el total.
+8. Descuenta el inventario.
+9. Crea el pedido con estado `pendiente`.
 
-Si no existe stock suficiente, devolver código 400.
+El proceso utiliza transacciones de MongoDB para mantener la consistencia entre el inventario y la creación del pedido.
 
-No se debe confiar en los precios ni totales
-enviados desde el frontend.
+Si no existe stock suficiente o los datos son inválidos, se devuelve un error.
 
-Respuesta: 201 Created con el pedido creado.
+El backend no confía en los precios ni en los totales enviados desde el frontend.
 
 ### Historial del cliente
 
-GET /pedidos/mis-pedidos
+`GET /pedidos/mis-pedidos`
 
-Devuelve un arreglo con los pedidos del usuario
-autenticado, ordenados del más reciente al más antiguo.
+Requiere un token válido.
+
+Devuelve los pedidos asociados al usuario autenticado, ordenados del más reciente al más antiguo.
 
 ### Listado administrativo
 
-GET /pedidos
+`GET /pedidos/admin`
 
-Devuelve un arreglo con todos los pedidos.
+Requiere un usuario autenticado con rol `admin`.
 
-Incluir nombre y email del cliente mediante populate,
-sin incluir su contraseña.
+Devuelve todos los pedidos e incluye información del cliente mediante `populate`, sin exponer su contraseña.
 
 ### Actualizar estado
 
-PUT /pedidos/:id/estado
+`PATCH /pedidos/admin/:id/estado`
+
+Requiere rol `admin`.
 
 Petición JSON:
 
+```json
 {
-    "estado": "enviado"
+  "estado": "enviado"
 }
+```
 
 Estados permitidos:
 
@@ -289,56 +314,58 @@ Estados permitidos:
 - enviado
 - entregado
 
-Respuesta: 200 OK con el pedido actualizado.
+Devuelve el pedido actualizado.
 
 ## 7. Manejo de errores
 
 Formato general:
 
+```json
 {
-    "mensaje": "Descripcion del error"
+  "mensaje": "Descripcion del error"
 }
+```
 
-Códigos HTTP:
+Códigos HTTP utilizados:
 
-- 200: Operación exitosa.
-- 201: Recurso creado.
-- 400: Datos inválidos o stock insuficiente.
-- 401: Credenciales incorrectas o token inválido.
-- 403: Permisos insuficientes.
-- 404: Recurso no encontrado.
-- 409: Correo electrónico duplicado.
-- 500: Error interno del servidor.
+| Código | Descripción |
+|---|---|
+| 200 | Operación exitosa |
+| 201 | Recurso creado |
+| 400 | Datos inválidos o stock insuficiente |
+| 401 | Credenciales incorrectas o token inválido |
+| 403 | Permisos insuficientes |
+| 404 | Recurso no encontrado |
+| 409 | Correo electrónico duplicado |
+| 500 | Error interno del servidor |
 
 ## 8. Rutas del frontend
 
 | Ruta | Pantalla | Acceso |
 |---|---|---|
-| / | Catálogo | Público |
-| /productos/:id | Detalle | Público |
-| /registro | Registro | Público |
-| /login | Inicio de sesión | Público |
-| /carrito | Carrito | Público |
-| /mis-pedidos | Historial | Cliente |
-| /admin | Panel administrativo | Admin |
-| /admin/productos | Gestión de productos | Admin |
-| /admin/pedidos | Gestión de pedidos | Admin |
+| `/` | Catálogo | Público |
+| `/productos/:id` | Detalle del producto | Público |
+| `/registro` | Registro | Público |
+| `/login` | Inicio de sesión | Público |
+| `/carrito` | Carrito | Público |
+| `/mis-pedidos` | Historial de pedidos | Cliente |
+| `/admin` | Panel administrativo | Administrador |
+| `/admin/productos` | Gestión de productos | Administrador |
+| `/admin/pedidos` | Gestión de pedidos | Administrador |
 
-Para realizar un pedido se requiere iniciar sesión
-como cliente.
+Las rutas privadas del frontend utilizan `ProtectedRoute` para controlar el acceso según el rol.
 
-Las rutas protegidas deben redirigir al login
-cuando no exista una sesión válida.
+Para realizar pedidos se requiere iniciar sesión.
 
 ## 9. Contextos de React
 
 ### AuthContext
 
-Archivo: frontend/src/context/AuthContext.jsx
+Archivo: `frontend/src/context/AuthContext.jsx`
 
-Responsabilidad: Integrante 1.
+Responsabilidad principal: autenticación y sesión de usuario.
 
-Valores y funciones compartidas:
+Valores y funciones:
 
 - usuario
 - token
@@ -354,11 +381,11 @@ Claves de localStorage:
 
 ### CartContext
 
-Archivo: frontend/src/context/CartContext.jsx
+Archivo: `frontend/src/context/CartContext.jsx`
 
-Responsabilidad: Integrante 3.
+Responsabilidad principal: administración del carrito.
 
-Valores y funciones compartidas:
+Valores y funciones:
 
 - carrito
 - total
@@ -368,7 +395,7 @@ Valores y funciones compartidas:
 - actualizarCantidad(id, cantidad)
 - vaciarCarrito()
 
-Cada elemento del carrito tendrá:
+Cada elemento del carrito contiene:
 
 - _id
 - nombre
@@ -381,290 +408,241 @@ Clave de localStorage:
 
 - techstore_carrito
 
-El carrito debe conservarse al recargar la página.
-
-## 10. Distribución de archivos
+## 10. Distribución de archivos y responsabilidades
 
 ### Integrante 1 - Autenticación
 
-Rama: feature/auth
+Rama: `feature/auth`
 
 Backend:
 
-- models/Usuario.js
-- controllers/authController.js
-- routes/authRoutes.js
-- middlewares/authMiddleware.js
-- middlewares/roleMiddleware.js
+- `models/Usuario.js`
+- `controllers/authController.js`
+- `routes/authRoutes.js`
+- `middlewares/authMiddleware.js`
+- `middlewares/roleMiddleware.js`
 
 Frontend:
 
-- context/AuthContext.jsx
-- pages/Login.jsx
-- pages/Registro.jsx
-- components/Navbar.jsx
-- components/ProtectedRoute.jsx
+- `context/AuthContext.jsx`
+- `pages/Login.jsx`
+- `pages/Registro.jsx`
+- `components/Navbar.jsx`
+- `components/ProtectedRoute.jsx`
 
-También coordina app.js y App.jsx.
+También participa en la coordinación de `app.js` y `App.jsx`.
 
 ### Integrante 2 - Productos
 
-Rama: feature/productos
+Rama: `feature/productos`
 
 Backend:
 
-- models/Producto.js
-- controllers/productoController.js
-- routes/productoRoutes.js
-- middlewares/uploadMiddleware.js
-- uploads/
+- `models/Producto.js`
+- `controllers/productoController.js`
+- `routes/productoRoutes.js`
+- `middlewares/uploadMiddleware.js`
+- `uploads/`
 
 Frontend:
 
-- pages/Catalogo.jsx
-- pages/DetalleProducto.jsx
-- components/ProductoCard.jsx
-
-Coordina los estilos generales del catálogo.
+- `pages/Catalogo.jsx`
+- `pages/DetalleProducto.jsx`
+- `components/ProductoCard.jsx`
 
 ### Integrante 3 - Carrito y pedidos
 
-Rama: feature/pedidos
+Rama: `feature/pedidos`
 
 Backend:
 
-- models/Pedido.js
-- controllers/pedidoController.js
-- routes/pedidoRoutes.js
+- `models/Pedido.js`
+- `controllers/pedidoController.js`
+- `routes/pedidoRoutes.js`
 
 Frontend:
 
-- context/CartContext.jsx
-- pages/Carrito.jsx
-- pages/MisPedidos.jsx
+- `context/CartContext.jsx`
+- `pages/Carrito.jsx`
+- `pages/MisPedidos.jsx`
 
-### Integrante 4 - Administración
+### Integrante 4 - Administración y documentación
 
-Rama: feature/admin
-
-Backend:
-
-- controllers/adminPedidoController.js
-- routes/adminPedidoRoutes.js
-- seed.js
+Rama: `feature/admin`
 
 Frontend:
 
-- pages/Admin.jsx
-- pages/AdminProductos.jsx
-- pages/AdminPedidos.jsx
+- `pages/AdminDashboard.jsx`
+- `pages/AdminProductos.jsx`
+- `pages/AdminPedidos.jsx`
 
 Documentación:
 
-- README.md
+- `README.md`
+- `CONTRATOS_API.md`
 - Informe final.
 - Coordinación del video y archivo ZIP.
 
-El panel administrativo de productos utilizará
-los endpoints desarrollados por el integrante 2.
+Las funcionalidades administrativas de pedidos están implementadas dentro de `pedidoController.js` y `pedidoRoutes.js`, compartiendo estos archivos con el módulo de pedidos.
 
-## 11. Script de siembra
+La administración de productos utiliza los endpoints desarrollados para el módulo de productos.
 
-Responsabilidad: Integrante 4.
+## 11. Scripts de configuración y datos de prueba
+
+### Cargar productos de prueba
+
+Archivo: `backend/seed.js`
 
 Comando:
 
+```bash
 npm run seed
+```
 
-Debe crear:
+El script carga cinco productos de prueba:
 
-- Al menos 6 productos con imágenes existentes.
-- Al menos 2 categorías.
-- Un usuario administrador.
-- Un usuario cliente.
+- Laptop Lenovo IdeaPad 3.
+- Mouse Logitech G203.
+- Teclado Mecánico Redragon.
+- Audífonos HyperX Cloud.
+- Monitor Samsung 24 pulgadas.
 
-Debe eliminar los datos anteriores de productos,
-usuarios y pedidos antes de insertar los nuevos.
+Utiliza `updateOne` con `$setOnInsert` y `upsert`, por lo que:
 
-Las contraseñas deben almacenarse con bcryptjs.
+- Inserta los productos que todavía no existen.
+- No duplica los productos que ya existen con el mismo nombre.
+- No elimina productos existentes.
+- No crea usuarios administradores ni clientes.
+- No elimina pedidos ni usuarios.
 
-Ejecutar únicamente en bases de datos de prueba.
-No ejecutar en la base de integración sin avisar
-a los demás integrantes.
+### Crear administrador
 
-## 12. Reglas de trabajo
+Archivo: `backend/crearAdmin.js`
 
-- Cada integrante trabaja en su propia rama.
-- Realizar commits frecuentes.
-- No subir directamente a main.
-- Integrar mediante Pull Requests hacia develop.
-- No subir archivos .env ni node_modules.
-- Coordinar modificaciones de app.js y App.jsx.
-- Respetar los nombres de campos y endpoints.
-- Utilizar bases de datos individuales para pruebas.
-- Utilizar tienda_integracion para las pruebas grupales.
-- Avisar al equipo antes de modificar estos contratos.
+Comando:
 
+```bash
+node crearAdmin.js
+```
 
-## 13. Uso de los middlewares de seguridad
+El script solicita el nombre, correo electrónico y contraseña del administrador.
 
-Los middlewares de autenticación y autorización son
-responsabilidad del integrante 1 y están disponibles
-para todos los integrantes.
+La contraseña se almacena utilizando bcryptjs.
 
-### Importaciones
+### Corregir correo de administrador
 
-const { verificarToken } = require('../middlewares/authMiddleware');
-const { verificarRol } = require('../middlewares/roleMiddleware');
+Archivo: `backend/corregirCorreoAdmin.js`
 
-### Proteger una ruta administrativa
+Permite actualizar el correo electrónico de un administrador mediante un proceso interactivo.
 
-router.post(
-    '/',
-    verificarToken,
-    verificarRol('admin'),
-    controlador
-);
-
-### Proteger una ruta de clientes
-
-router.post(
-    '/',
-    verificarToken,
-    verificarRol('cliente'),
-    controlador
-);
-
-### Permitir ambos roles
-
-router.get(
-    '/',
-    verificarToken,
-    verificarRol('admin', 'cliente'),
-    controlador
-);
-
-### Obtener los datos del usuario autenticado
-
-req.usuario.id
-req.usuario.rol
-
-### Respuestas de seguridad
-
-- 401: Token ausente, inválido o expirado.
-- 403: Usuario autenticado sin permisos suficientes.
-
-El middleware verificarToken siempre debe ejecutarse
-antes de verificarRol.
-
-Las rutas públicas no necesitan estos middlewares.
-
-### Endpoints que requieren protección
-
-Integrante 2:
-
-- POST /productos: admin.
-- PUT /productos/:id: admin.
-- DELETE /productos/:id: admin.
-
-Integrante 3:
-
-- POST /pedidos: cliente.
-- GET /pedidos/mis-pedidos: cliente.
-
-Integrante 4:
-
-- GET /pedidos: admin.
-- PUT /pedidos/:id/estado: admin.
-
-Cada integrante debe generar sus tokens mediante
-el endpoint POST /auth/login de su propio backend.
-
-Los usuarios registrados públicamente siempre
-tendrán el rol cliente.
-
-
-## 14. Servicios compartidos del frontend
+## 12. Servicios compartidos del frontend
 
 ### Servicio general de la API
 
-Archivo: frontend/src/services/api.js
+Archivo: `frontend/src/services/api.js`
 
 Exportaciones:
 
 - API_URL
 - peticionAPI(ruta, opciones)
 
-La funcion peticionAPI agrega automaticamente el token JWT,
-procesa las respuestas JSON y maneja los errores HTTP.
+La función `peticionAPI` agrega automáticamente el token JWT cuando existe, procesa las respuestas y maneja los errores HTTP.
 
-Tambien admite FormData para la subida de imagenes.
+También admite FormData para la subida de imágenes.
 
-Ejemplos:
+Ejemplo:
 
-Consultar productos:
-
+```javascript
 const productos = await peticionAPI('/productos');
+```
 
-Consultar pedidos del cliente:
+Consultar pedidos:
 
+```javascript
 const pedidos = await peticionAPI('/pedidos/mis-pedidos');
+```
 
-Crear un pedido:
+Crear pedido:
 
+```javascript
 const pedido = await peticionAPI('/pedidos', {
     method: 'POST',
     body: JSON.stringify({ items })
 });
+```
 
-Para enviar imagenes mediante FormData, no establecer
-manualmente el encabezado Content-Type.
+Para enviar imágenes mediante FormData no se debe establecer manualmente el encabezado `Content-Type`.
 
-### Contexto de autenticacion
+### Protección de rutas
 
-Archivo: frontend/src/context/AuthContext.jsx
+Archivo: `frontend/src/components/ProtectedRoute.jsx`
 
-Exportaciones:
-
-- AuthProvider
-- useAuth
-
-Propiedades y funciones disponibles:
-
-- usuario
-- token
-- cargando
-- login(email, password)
-- registro(nombre, email, password)
-- logout()
+El componente recibe una propiedad `roles` con los roles permitidos para acceder a una pantalla.
 
 Ejemplo:
 
-const { usuario, token, logout } = useAuth();
-
-### Proteccion de rutas
-
-Archivo: frontend/src/components/ProtectedRoute.jsx
-
-El componente recibe una propiedad roles con los roles
-permitidos para acceder a una pantalla.
-
-Ejemplo:
-
+```jsx
 <ProtectedRoute roles={['admin']}>
-    <Admin />
+    <AdminDashboard />
 </ProtectedRoute>
+```
 
-### Integracion de App.jsx
+### Integración de App.jsx
 
-El archivo App.jsx contiene la navegacion general,
-AuthProvider y las rutas publicas y privadas.
+El archivo `frontend/src/App.jsx` contiene la navegación general, los proveedores de contexto y las rutas públicas y privadas.
 
-Las pantallas provisionales seran sustituidas por los
-componentes definitivos de cada integrante.
+Los proveedores `AuthProvider` y `CartProvider` envuelven la aplicación para compartir la sesión y el carrito.
 
-El CartProvider del integrante 3 debe colocarse dentro
-del AuthProvider, envolviendo Navbar y Routes.
+## 13. Reglas de trabajo
 
-Cualquier modificacion de App.jsx debe coordinarse
-con el integrante 1 para evitar conflictos.
+- Cada integrante trabaja en su propia rama.
+- Realizar commits frecuentes.
+- No subir directamente a `main`.
+- Integrar los cambios mediante Pull Requests hacia `develop`.
+- Integrar los cambios de `develop` hacia `main` siguiendo el flujo acordado.
+- No subir archivos `.env` ni carpetas `node_modules`.
+- Coordinar modificaciones de `app.js` y `App.jsx`.
+- Respetar los nombres de campos y endpoints documentados.
+- Utilizar bases de datos individuales para pruebas.
+- Avisar al equipo antes de modificar contratos compartidos.
+
+## 14. Middlewares de seguridad
+
+Los middlewares de autenticación y autorización están disponibles para los módulos que requieren protección.
+
+Importaciones:
+
+```javascript
+const { verificarToken } = require('../middlewares/authMiddleware');
+const { verificarRol } = require('../middlewares/roleMiddleware');
+```
+
+Ejemplo de ruta administrativa:
+
+```javascript
+router.post(
+    '/',
+    verificarToken,
+    verificarRol('admin'),
+    controlador
+);
+```
+
+Ejemplo de ruta que requiere autenticación:
+
+```javascript
+router.post(
+    '/',
+    verificarToken,
+    controlador
+);
+```
+
+El middleware `verificarToken` debe ejecutarse antes de `verificarRol`.
+
+Respuestas de seguridad:
+
+- 401: token ausente, inválido o expirado.
+- 403: usuario autenticado sin permisos suficientes.
+
+Los usuarios registrados públicamente siempre reciben el rol `cliente`.
