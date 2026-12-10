@@ -6,17 +6,22 @@ const cors = require('cors');
 const path = require('path');
 const conectarDB = require('./config/db');
 
+// Importar rutas
+const authRoutes = require('./routes/authRoutes');
+const productoRoutes = require('./routes/productoRoutes');
+const pedidoRoutes = require('./routes/pedidoRoutes');
+
 const app = express();
 
-// Middlewares generales
+// Middlewares
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Archivos estáticos de productos
+// Archivos estáticos
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Ruta principal de prueba
+// Ruta principal
 app.get('/', (req, res) => {
     res.status(200).json({
         mensaje: 'API de TechStore funcionando correctamente'
@@ -24,21 +29,24 @@ app.get('/', (req, res) => {
 });
 
 // Rutas de autenticación - Integrante 1
+app.use('/auth', authRoutes);
 
 // Rutas de productos - Integrante 2
+app.use('/productos', productoRoutes);
 
 // Rutas de pedidos - Integrante 3
+app.use('/pedidos', pedidoRoutes);
 
 // Rutas administrativas de pedidos - Integrante 4
 
-// Manejo de rutas inexistentes
+// Manejo de rutas no encontradas
 app.use((req, res) => {
     res.status(404).json({
         mensaje: 'Ruta no encontrada'
     });
 });
 
-// Manejo general de errores
+// Manejo de errores
 app.use((err, req, res, next) => {
     console.error(err);
 
@@ -47,10 +55,8 @@ app.use((err, req, res, next) => {
     });
 });
 
-// Configuración del puerto
 const PORT = process.env.PORT || 3000;
 
-// Conectar a MongoDB e iniciar servidor
 const iniciarServidor = async () => {
     await conectarDB();
 
