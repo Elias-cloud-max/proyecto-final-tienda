@@ -9,6 +9,7 @@ const conectarDB = require('./config/db');
 // Importar rutas
 const authRoutes = require('./routes/authRoutes');
 const productoRoutes = require('./routes/productoRoutes');
+const pedidoRoutes = require('./routes/pedidoRoutes');
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use('/auth', authRoutes);
 app.use('/productos', productoRoutes);
 
 // Rutas de pedidos - Integrante 3
+app.use('/pedidos', pedidoRoutes);
 
 // Rutas administrativas de pedidos - Integrante 4
 
