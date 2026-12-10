@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const Pedido = require('../models/Pedido');
 const Producto = require('../models/Producto');
 
@@ -9,10 +9,10 @@ const crearPedido = async (req, res) => {
     try {
         const { items } = req.body;
 
-        // Validar que el carrito no esté vacío
+        // Validar que el carrito no estÃ© vacÃ­o
         if (!Array.isArray(items) || items.length === 0) {
             return res.status(400).json({
-                mensaje: 'El carrito no puede estar vacío'
+                mensaje: 'El carrito no puede estar vacÃ­o'
             });
         }
 
@@ -28,7 +28,7 @@ const crearPedido = async (req, res) => {
                 cantidad <= 0
             ) {
                 return res.status(400).json({
-                    mensaje: 'Producto o cantidad inválida'
+                    mensaje: 'Producto o cantidad invÃ¡lida'
                 });
             }
 
@@ -42,7 +42,7 @@ const crearPedido = async (req, res) => {
 
         let pedidoCreado;
 
-        // Transacción: todo se confirma o nada se modifica
+        // TransacciÃ³n: todo se confirma o nada se modifica
         await session.withTransaction(async () => {
             const ids = [...cantidades.keys()];
 
@@ -51,7 +51,7 @@ const crearPedido = async (req, res) => {
             }).session(session);
 
             if (productos.length !== ids.length) {
-                throw new Error('Uno o más productos no existen');
+                throw new Error('Uno o mÃ¡s productos no existen');
             }
 
             const itemsPedido = [];
@@ -131,8 +131,8 @@ catch (error) {
 
     if (
         error.message.includes('Stock insuficiente') ||
-        error.message.includes('inválida') ||
-        error.message.includes('vacío')
+        error.message.includes('invÃ¡lida') ||
+        error.message.includes('vacÃ­o')
     ) {
         return res.status(400).json({
             mensaje: error.message
@@ -167,7 +167,81 @@ const obtenerMisPedidos = async (req, res) => {
     }
 };
 
+
+// Consultar todos los pedidos (solo administrador)
+const obtenerTodosPedidos = async (req, res) => {
+    try {
+        const pedidos = await Pedido.find()
+            .populate('usuario', 'nombre email')
+            .sort({ fecha: -1 });
+
+        return res.status(200).json(pedidos);
+
+    } catch (error) {
+        console.error('Error al consultar todos los pedidos:', error.message);
+
+        return res.status(500).json({
+            mensaje: 'No se pudieron consultar los pedidos'
+        });
+    }
+};
+
+// Actualizar el estado de un pedido (solo administrador)
+const actualizarEstadoPedido = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { estado } = req.body;
+
+        const estadosPermitidos = [
+            'pendiente',
+            'enviado',
+            'entregado'
+        ];
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                mensaje: 'El identificador del pedido no es válido'
+            });
+        }
+
+        if (!estadosPermitidos.includes(estado)) {
+            return res.status(400).json({
+                mensaje: 'El estado del pedido no es válido'
+            });
+        }
+
+        const pedido = await Pedido.findByIdAndUpdate(
+            id,
+            { estado },
+            {
+                new: true,
+                runValidators: true
+            }
+        ).populate('usuario', 'nombre email');
+
+        if (!pedido) {
+            return res.status(404).json({
+                mensaje: 'No se encontró el pedido'
+            });
+        }
+
+        return res.status(200).json({
+            mensaje: 'Estado del pedido actualizado correctamente',
+            pedido
+        });
+
+    } catch (error) {
+        console.error('Error al actualizar el pedido:', error.message);
+
+        return res.status(500).json({
+            mensaje: 'No se pudo actualizar el estado del pedido'
+        });
+    }
+};
+
 module.exports = {
     crearPedido,
-    obtenerMisPedidos
+    obtenerMisPedidos,
+    obtenerTodosPedidos,
+    actualizarEstadoPedido
 };

@@ -1,0 +1,318 @@
+﻿.pagina-pedidos {
+    width: min(1150px, 100%);
+    margin: 0 auto;
+    padding: 55px 25px 80px;
+}
+
+.pedidos__encabezado {
+    margin-bottom: 38px;
+}
+
+.pedidos__eyebrow {
+    color: #55b8ff;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.pedidos__encabezado h1 {
+    margin: 14px 0 8px;
+    font-size: clamp(2.3rem, 5vw, 3.3rem);
+}
+
+.pedidos__punto {
+    color: #a500f8;
+}
+
+.pedidos__encabezado p {
+    color: #aab4d4;
+}
+
+.pedidos__contador {
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+    margin-top: 12px;
+    padding: 10px 16px;
+    border: 1px solid rgba(63,157,233,.35);
+    border-radius: 30px;
+    background: rgba(0,83,248,.12);
+    color: #dceaff;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.pedidos__lista {
+    display: grid;
+    gap: 22px;
+}
+
+.pedidos__tarjeta {
+    overflow: hidden;
+    border: 1px solid rgba(91,117,255,.25);
+    border-radius: 19px;
+    background: linear-gradient(145deg,#111831,#0b1124);
+    box-shadow: 0 12px 32px rgba(0,0,0,.2);
+    transition: border-color .2s, transform .2s;
+}
+
+.pedidos__tarjeta:hover {
+    transform: translateY(-2px);
+    border-color: rgba(63,157,233,.5);
+}
+
+.pedidos__tarjeta-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 23px 25px;
+    border-bottom: 1px solid rgba(91,117,255,.2);
+    background: rgba(20,32,65,.45);
+}
+
+.pedidos__referencia {
+    color: #7f91b7;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.pedidos__tarjeta-cabecera h2 {
+    margin: 7px 0 5px;
+    font-size: 1.25rem;
+}
+
+.pedidos__fecha {
+    margin: 0;
+    color: #96a5c7;
+    font-size: .84rem;
+}
+
+.pedidos__estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-radius: 30px;
+    font-size: .78rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.pedidos__estado--pendiente {
+    border-color: rgba(255,190,70,.3);
+    background: rgba(255,190,70,.12);
+    color: #ffd27a;
+}
+
+.pedidos__estado--enviado {
+    border-color: rgba(65,178,255,.3);
+    background: rgba(65,178,255,.12);
+    color: #80d1ff;
+}
+
+.pedidos__estado--entregado {
+    border-color: rgba(81,202,81,.3);
+    background: rgba(81,202,81,.12);
+    color: #8ce89a;
+}
+
+.pedidos__estado--default {
+    border-color: rgba(165,0,248,.3);
+    background: rgba(165,0,248,.12);
+    color: #d9a0ff;
+}
+
+.pedidos__productos {
+    padding: 8px 25px;
+}
+
+.pedidos__productos-titulo {
+    margin: 15px 0 5px;
+    color: #8294bb;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.pedidos__producto {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 17px 0;
+    border-bottom: 1px solid rgba(91,117,255,.13);
+}
+
+.pedidos__producto:last-child {
+    border-bottom: 0;
+}
+
+.pedidos__producto-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.pedidos__producto-icono {
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: rgba(0,83,248,.13);
+    color: #72c5ff;
+    font-size: 1.2rem;
+}
+
+.pedidos__producto-info h3 {
+    margin: 0 0 5px;
+    color: #f0f2ff;
+    font-size: .95rem;
+}
+
+.pedidos__producto-info p {
+    margin: 0;
+    color: #8999bb;
+    font-size: .8rem;
+}
+
+.pedidos__producto-subtotal {
+    color: #79caff;
+    font-size: .92rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.pedidos__pie {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 25px;
+    border-top: 1px solid rgba(91,117,255,.2);
+    background: rgba(8,15,34,.55);
+}
+
+.pedidos__pie span {
+    color: #aab4d4;
+    font-size: .9rem;
+}
+
+.pedidos__total {
+    color: #76caff;
+    font-size: 1.5rem;
+    font-weight: 900;
+}
+
+.pedidos__vacio,
+.pedidos__mensaje {
+    padding: 55px 25px;
+    border: 1px solid rgba(91,117,255,.25);
+    border-radius: 20px;
+    background: linear-gradient(145deg,#111831,#0b1124);
+    text-align: center;
+}
+
+.pedidos__vacio-icono {
+    display: grid;
+    place-items: center;
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 20px;
+    border-radius: 23px;
+    background: rgba(0,83,248,.13);
+    font-size: 2.5rem;
+}
+
+.pedidos__vacio h2,
+.pedidos__mensaje h2 {
+    margin: 0 0 10px;
+}
+
+.pedidos__vacio p,
+.pedidos__mensaje p {
+    color: #aab4d4;
+}
+
+.pedidos__boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 15px;
+    padding: 13px 22px;
+    border-radius: 10px;
+    background: linear-gradient(100deg,#075bea,#7100d8);
+    color: white;
+    font-weight: 800;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.pedidos__boton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 24px rgba(0,83,248,.3);
+    color: white;
+}
+
+.pedidos__alerta {
+    padding: 15px 18px;
+    border: 1px solid rgba(255,85,119,.35);
+    border-radius: 12px;
+    background: rgba(255,85,119,.1);
+    color: #ff9aaa;
+}
+
+.pedidos__cargando {
+    display: grid;
+    gap: 15px;
+}
+
+.pedidos__esqueleto {
+    height: 175px;
+    border: 1px solid rgba(91,117,255,.2);
+    border-radius: 18px;
+    background: linear-gradient(100deg,#111831 25%,#1b2850 50%,#111831 75%);
+    background-size: 200% 100%;
+    animation: pedidos-cargando 1.5s infinite;
+}
+
+@keyframes pedidos-cargando {
+    to { background-position: -200% 0; }
+}
+
+@media (max-width: 600px) {
+    .pagina-pedidos {
+        padding: 35px 16px 55px;
+    }
+
+    .pedidos__tarjeta-cabecera {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 19px;
+    }
+
+    .pedidos__productos {
+        padding: 8px 19px;
+    }
+
+    .pedidos__pie {
+        padding: 19px;
+    }
+
+    .pedidos__total {
+        font-size: 1.2rem;
+    }
+
+    .pedidos__producto {
+        align-items: flex-start;
+    }
+
+    .pedidos__producto-subtotal {
+        font-size: .82rem;
+    }
+}
