@@ -23,18 +23,17 @@ También cuenta con un panel administrativo para gestionar productos y actualiza
 
 ## 3. Distribución del trabajo
 
-- **Integrante 1:** Autenticación, usuarios y configuración general.
-- **Integrante 2:** Gestión de productos y catálogo.
-- **Integrante 3:** Carrito de compras y pedidos.
-- **Integrante 4:** Panel administrativo y documentación.
+| Integrante | Matrícula | Responsabilidades |
+|---|---|---|
+| Elias Jose Alonzo Mena | 20251314 | Autenticación, usuarios, configuración general, panel administrativo y documentación (módulos 1 y 4). |
+| Felixon Michael Meran Pimentel | 20231663 | Gestión de productos, imágenes y catálogo (módulo 2). |
+| Jose Francisco Ramirez Lopez | 20231167 | Carrito de compras, pedidos e inventario (módulo 3). |
 
 ## 4. Requisitos previos
 
-Antes de instalar el proyecto, se necesita:
-
 - Node.js y npm instalados.
 - Una cuenta de MongoDB Atlas.
-- Acceso al repositorio del proyecto.
+- Acceso a Internet.
 
 Se recomienda utilizar MongoDB Atlas porque el módulo de pedidos utiliza transacciones de MongoDB.
 
@@ -42,34 +41,34 @@ Se recomienda utilizar MongoDB Atlas porque el módulo de pedidos utiliza transa
 
 1. Crear una cuenta en MongoDB Atlas.
 2. Crear un clúster.
-3. Crear un usuario de base de datos con contraseña.
-4. Configurar el acceso de red para permitir la conexión desde el equipo.
+3. Crear un usuario de base de datos.
+4. Configurar el acceso de red.
 5. Obtener la cadena de conexión (Connection String).
 
 La cadena de conexión debe colocarse en la variable `MONGODB_URI` del archivo `.env`.
 
 ## 6. Instalación del backend
 
-Abrir una terminal en la carpeta `backend`:
+Abrir una terminal en la carpeta principal del proyecto y ejecutar:
 
 ```bash
 cd backend
 npm install
 ```
 
-Crear un archivo llamado `.env` tomando como referencia `.env.example`.
+Crear un archivo `.env` tomando como referencia `.env.example`.
 
-Configurar las siguientes variables:
+Configurar las variables:
 
 ```env
 PORT=3000
-MONGODB_URI=TU_CADENA_DE_CONEXION_DE_MONGODB_ATLAS
+MONGODB_URI=TU_CADENA_DE_CONEXION
 JWT_SECRET=TU_CLAVE_SECRETA
 ```
 
-Reemplazar los valores de ejemplo por los datos correspondientes. No compartir ni subir el archivo `.env` a GitHub.
+No compartir ni subir el archivo `.env` a GitHub.
 
-### 6.1. Cargar productos de prueba
+### 6.1. Cargar datos de prueba
 
 Desde la carpeta `backend`, ejecutar:
 
@@ -77,35 +76,35 @@ Desde la carpeta `backend`, ejecutar:
 npm run seed
 ```
 
-Este comando carga cinco productos de prueba en la base de datos. Utiliza operaciones de actualización con inserción cuando el producto no existe, por lo que no elimina los productos existentes.
+El seed verifica que existan las seis fotografías en `backend/uploads/seed/` y solicita escribir el nombre de la base de datos conectada para confirmar el reinicio. Si no coincide, cancela la operación.
 
-### 6.2. Crear el administrador
+**Advertencia:** utilizar exclusivamente una base de datos de pruebas. Al confirmar, se eliminan todos los pedidos, productos y usuarios de esa base de datos. Mediante una transacción se insertan seis productos con fotografías y stock positivo, un administrador y un cliente con contraseñas protegidas mediante bcryptjs. Los pedidos quedan inicialmente vacíos. Se requiere MongoDB Atlas o una instalación compatible con transacciones.
 
-Desde la carpeta `backend`, ejecutar:
+### 6.2. Credenciales de prueba
 
-```bash
-node crearAdmin.js
-```
+**Administrador**
 
-El programa solicitará el nombre, correo electrónico y contraseña del administrador.
+- Correo: `admin@techstore.com`
+- Contraseña: `TechStoreAdmin2026!`
 
-La contraseña se almacena utilizando cifrado hash mediante Bcryptjs.
+**Cliente**
+
+- Correo: `cliente@techstore.com`
+- Contraseña: `TechStoreCliente2026!`
+
+Estas cuentas se crean al confirmar el seed. Son exclusivamente para pruebas.
 
 ### 6.3. Iniciar el backend
-
-Ejecutar:
 
 ```bash
 npm run dev
 ```
 
-Servidor backend:
-
-http://localhost:3000
+Servidor backend: http://localhost:3000
 
 ## 7. Instalación del frontend
 
-Abrir otra terminal en la carpeta `frontend`:
+Abrir otra terminal desde la carpeta principal del proyecto:
 
 ```bash
 cd frontend
@@ -113,9 +112,7 @@ npm install
 npm run dev
 ```
 
-Aplicación frontend:
-
-http://localhost:5173
+Aplicación frontend: http://localhost:5173
 
 ## 8. Principales rutas de la API
 
@@ -142,16 +139,16 @@ El catálogo permite realizar búsquedas por nombre y filtrar por categoría.
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/pedidos` | Crear un pedido |
+| POST | `/pedidos` | Crear un pedido (cliente) |
 | GET | `/pedidos/mis-pedidos` | Consultar historial del cliente |
-| GET | `/pedidos/admin` | Consultar todos los pedidos (administrador) |
-| PATCH | `/pedidos/admin/:id/estado` | Actualizar estado de un pedido (administrador) |
+| GET | `/pedidos` | Consultar todos los pedidos (administrador) |
+| PUT | `/pedidos/:id/estado` | Actualizar estado de un pedido (administrador) |
 
 Las rutas protegidas requieren un token JWT válido en la cabecera de autorización.
 
 ## 9. Funcionalidades principales
 
-- Registro e inicio de sesión de usuarios.
+- Registro e inicio de sesión.
 - Autenticación mediante JWT.
 - Contraseñas protegidas con Bcryptjs.
 - Roles de cliente y administrador.
@@ -175,14 +172,17 @@ proyecto-final-tienda/
 │   ├── models/
 │   ├── routes/
 │   ├── uploads/
+│   │   └── seed/
 │   ├── .env.example
 │   ├── app.js
 │   ├── crearAdmin.js
 │   ├── corregirCorreoAdmin.js
-│   └── seed.js
+│   ├── seed.js
+│   └── package.json
 ├── frontend/
 │   ├── public/
-│   └── src/
+│   ├── src/
+│   └── package.json
 ├── .gitignore
 ├── README.md
 └── CONTRATOS_API.md
@@ -190,8 +190,10 @@ proyecto-final-tienda/
 
 ## 11. Repositorio
 
+Repositorio: https://github.com/Elias-cloud-max/proyecto-final-tienda
+
 El proyecto se desarrolla utilizando Git y GitHub, con ramas de trabajo para los integrantes y solicitudes de integración (Pull Requests) hacia la rama `develop`.
 
 ## 12. Estado del proyecto
 
-Proyecto final de Programación Web Full Stack.
+Correcciones de código y documentación aplicadas. La versión corregida fue probada funcionalmente; la verificación final de la rama de integración está pendiente.

@@ -13,10 +13,10 @@ function AdminDashboard() {
     useEffect(() => {
         const cargarResumen = async () => {
             try {
-                const [datosProductos, datosPedidos] = await Promise.all([
-                    peticionAPI('/productos'),
-                    peticionAPI('/pedidos/admin')
-                ]);
+               const [datosProductos, datosPedidos] = await Promise.all([
+    peticionAPI('/productos'),
+    peticionAPI('/pedidos')
+]);
 
                 setProductos(
                     Array.isArray(datosProductos)

@@ -1,4 +1,5 @@
-﻿const express = require('express');
+﻿
+const express = require('express');
 const router = express.Router();
 
 const {
@@ -11,22 +12,33 @@ const {
 const { verificarToken } = require('../middlewares/authMiddleware');
 const { verificarRol } = require('../middlewares/roleMiddleware');
 
-// Crear un pedido (usuario autenticado)
-router.post('/', verificarToken, crearPedido);
+// Crear un pedido (solo clientes)
+router.post(
+    '/',
+    verificarToken,
+    verificarRol('cliente'),
+    crearPedido
+);
 
-// Consultar historial propio (usuario autenticado)
-router.get('/mis-pedidos', verificarToken, obtenerMisPedidos);
-
-// Rutas administrativas (solo administradores)
+// Consultar historial propio (solo clientes)
 router.get(
-    '/admin',
+    '/mis-pedidos',
+    verificarToken,
+    verificarRol('cliente'),
+    obtenerMisPedidos
+);
+
+// Consultar todos los pedidos (solo administradores)
+router.get(
+    '/',
     verificarToken,
     verificarRol('admin'),
     obtenerTodosPedidos
 );
 
-router.patch(
-    '/admin/:id/estado',
+// Actualizar estado de un pedido (solo administradores)
+router.put(
+    '/:id/estado',
     verificarToken,
     verificarRol('admin'),
     actualizarEstadoPedido
