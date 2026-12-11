@@ -1,4 +1,5 @@
-﻿const mongoose = require('mongoose');
+﻿
+const mongoose = require('mongoose');
 const Pedido = require('../models/Pedido');
 const Producto = require('../models/Producto');
 
@@ -9,10 +10,10 @@ const crearPedido = async (req, res) => {
     try {
         const { items } = req.body;
 
-        // Validar que el carrito no estÃ© vacÃ­o
+        // Validar que el carrito no esté vacío
         if (!Array.isArray(items) || items.length === 0) {
             return res.status(400).json({
-                mensaje: 'El carrito no puede estar vacÃ­o'
+                mensaje: 'El carrito no puede estar vacío'
             });
         }
 
@@ -28,7 +29,7 @@ const crearPedido = async (req, res) => {
                 cantidad <= 0
             ) {
                 return res.status(400).json({
-                    mensaje: 'Producto o cantidad invÃ¡lida'
+                    mensaje: 'Producto o cantidad inválida'
                 });
             }
 
@@ -42,7 +43,7 @@ const crearPedido = async (req, res) => {
 
         let pedidoCreado;
 
-        // TransacciÃ³n: todo se confirma o nada se modifica
+        // Transacción: todo se confirma o nada se modifica
         await session.withTransaction(async () => {
             const ids = [...cantidades.keys()];
 
@@ -51,7 +52,7 @@ const crearPedido = async (req, res) => {
             }).session(session);
 
             if (productos.length !== ids.length) {
-                throw new Error('Uno o mÃ¡s productos no existen');
+                throw new Error('Uno o más productos no existen');
             }
 
             const itemsPedido = [];
@@ -116,36 +117,35 @@ const crearPedido = async (req, res) => {
 
         return res.status(201).json(pedidoCreado);
 
-    }
-catch (error) {
-    console.error('Error al crear pedido:', error.message);
+    } catch (error) {
+        console.error('Error al crear pedido:', error.message);
 
-    if (
-        error.message.includes('no existen') ||
-        error.message.includes('No existe')
-    ) {
-        return res.status(404).json({
-            mensaje: error.message
+        if (
+            error.message.includes('no existen') ||
+            error.message.includes('No existe')
+        ) {
+            return res.status(404).json({
+                mensaje: error.message
+            });
+        }
+
+        if (
+            error.message.includes('Stock insuficiente') ||
+            error.message.includes('inválida') ||
+            error.message.includes('vacío')
+        ) {
+            return res.status(400).json({
+                mensaje: error.message
+            });
+        }
+
+        return res.status(500).json({
+            mensaje: 'Error interno al crear el pedido'
         });
+
+    } finally {
+        await session.endSession();
     }
-
-    if (
-        error.message.includes('Stock insuficiente') ||
-        error.message.includes('invÃ¡lida') ||
-        error.message.includes('vacÃ­o')
-    ) {
-        return res.status(400).json({
-            mensaje: error.message
-        });
-    }
-
-    return res.status(500).json({
-        mensaje: 'Error interno al crear el pedido'
-    });
-} finally {
-    await session.endSession();
-}
-
 };
 
 // Consultar los pedidos del cliente autenticado
@@ -167,7 +167,6 @@ const obtenerMisPedidos = async (req, res) => {
     }
 };
 
-
 // Consultar todos los pedidos (solo administrador)
 const obtenerTodosPedidos = async (req, res) => {
     try {
@@ -178,7 +177,10 @@ const obtenerTodosPedidos = async (req, res) => {
         return res.status(200).json(pedidos);
 
     } catch (error) {
-        console.error('Error al consultar todos los pedidos:', error.message);
+        console.error(
+            'Error al consultar todos los pedidos:',
+            error.message
+        );
 
         return res.status(500).json({
             mensaje: 'No se pudieron consultar los pedidos'
@@ -214,7 +216,7 @@ const actualizarEstadoPedido = async (req, res) => {
             id,
             { estado },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         ).populate('usuario', 'nombre email');
@@ -231,7 +233,10 @@ const actualizarEstadoPedido = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error al actualizar el pedido:', error.message);
+        console.error(
+            'Error al actualizar el pedido:',
+            error.message
+        );
 
         return res.status(500).json({
             mensaje: 'No se pudo actualizar el estado del pedido'

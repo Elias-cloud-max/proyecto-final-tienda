@@ -17,7 +17,7 @@ function AdminPedidos() {
             setCargando(true);
             setError('');
 
-            const datos = await peticionAPI('/pedidos/admin');
+            const datos = await peticionAPI('/pedidos');
             setPedidos(Array.isArray(datos) ? datos : datos.pedidos || []);
         } catch (err) {
             setError(err.message || 'No se pudieron cargar los pedidos.');
@@ -36,13 +36,13 @@ function AdminPedidos() {
             setError('');
             setMensaje('');
 
-            const respuesta = await peticionAPI(
-                `/pedidos/admin/${pedidoId}/estado`,
-                {
-                    method: 'PATCH',
-                    body: JSON.stringify({ estado: nuevoEstado })
-                }
-            );
+           const respuesta = await peticionAPI(
+    `/pedidos/${pedidoId}/estado`,
+    {
+        method: 'PUT',
+        body: JSON.stringify({ estado: nuevoEstado })
+    }
+);
 
             setPedidos((actuales) =>
                 actuales.map((pedido) =>

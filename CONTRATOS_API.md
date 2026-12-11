@@ -46,11 +46,11 @@ Archivo: `backend/models/Producto.js`
 | imagen | String | Ruta de la imagen |
 | fechaCreacion | Date | Automático |
 
-Las imágenes se guardan en `backend/uploads/`.
+Las imágenes subidas por la API se guardan en `backend/uploads/`. Las fotografías iniciales se guardan en `backend/uploads/seed/` y se protegen contra eliminación al editar o borrar productos.
 
 Ejemplo de ruta almacenada:
 
-`/uploads/mouse.jpg`
+`/uploads/seed/mouse.jpg`
 
 El frontend utiliza `API_URL` para construir la URL completa de la imagen.
 
@@ -101,14 +101,14 @@ El estado inicial del pedido es `pendiente`.
 
 | Método | Ruta | Acceso |
 |---|---|---|
-| POST | `/pedidos` | Usuario autenticado |
-| GET | `/pedidos/mis-pedidos` | Usuario autenticado |
-| GET | `/pedidos/admin` | Administrador |
-| PATCH | `/pedidos/admin/:id/estado` | Administrador |
+| POST | `/pedidos` | Cliente |
+| GET | `/pedidos/mis-pedidos` | Cliente |
+| GET | `/pedidos` | Administrador |
+| PUT | `/pedidos/:id/estado` | Administrador |
 
 Las rutas administrativas requieren autenticación y autorización mediante el rol `admin`.
 
-Las rutas de creación e historial de pedidos requieren un token válido. Actualmente no aplican una restricción explícita de rol `cliente` en el backend.
+Las rutas de creación e historial de pedidos requieren un token válido y el rol `cliente`, verificado en el backend.
 
 ## 4. Autenticación
 
@@ -181,7 +181,7 @@ Devuelve los productos disponibles.
 
 ### Búsqueda y filtro
 
-`GET /productos?buscar=mouse&categoria=perifericos`
+`GET /productos?buscar=mouse&categoria=accesorios`
 
 Permite buscar por nombre o descripción y filtrar por categoría.
 
@@ -245,7 +245,7 @@ Permite:
 
 `POST /pedidos`
 
-Requiere autenticación mediante JWT.
+Requiere autenticación mediante JWT y rol `cliente`.
 
 Petición JSON:
 
@@ -282,13 +282,13 @@ El backend no confía en los precios ni en los totales enviados desde el fronten
 
 `GET /pedidos/mis-pedidos`
 
-Requiere un token válido.
+Requiere un token válido y rol `cliente`.
 
 Devuelve los pedidos asociados al usuario autenticado, ordenados del más reciente al más antiguo.
 
 ### Listado administrativo
 
-`GET /pedidos/admin`
+`GET /pedidos`
 
 Requiere un usuario autenticado con rol `admin`.
 
@@ -296,7 +296,7 @@ Devuelve todos los pedidos e incluye información del cliente mediante `populate
 
 ### Actualizar estado
 
-`PATCH /pedidos/admin/:id/estado`
+`PUT /pedidos/:id/estado`
 
 Requiere rol `admin`.
 
@@ -314,7 +314,7 @@ Estados permitidos:
 - enviado
 - entregado
 
-Devuelve el pedido actualizado.
+Devuelve un objeto con `mensaje` y `pedido`, que contiene el pedido actualizado.
 
 ## 7. Manejo de errores
 
@@ -355,7 +355,7 @@ Códigos HTTP utilizados:
 
 Las rutas privadas del frontend utilizan `ProtectedRoute` para controlar el acceso según el rol.
 
-Para realizar pedidos se requiere iniciar sesión.
+Para realizar pedidos se requiere iniciar sesión como cliente.
 
 ## 9. Contextos de React
 
@@ -410,7 +410,9 @@ Clave de localStorage:
 
 ## 10. Distribución de archivos y responsabilidades
 
-### Integrante 1 - Autenticación
+### Módulo 1 - Autenticación
+
+Responsable: Elias Jose Alonzo Mena (20251314).
 
 Rama: `feature/auth`
 
@@ -432,7 +434,9 @@ Frontend:
 
 También participa en la coordinación de `app.js` y `App.jsx`.
 
-### Integrante 2 - Productos
+### Módulo 2 - Productos
+
+Responsable: Felixon Michael Meran Pimentel (20231663).
 
 Rama: `feature/productos`
 
@@ -450,7 +454,9 @@ Frontend:
 - `pages/DetalleProducto.jsx`
 - `components/ProductoCard.jsx`
 
-### Integrante 3 - Carrito y pedidos
+### Módulo 3 - Carrito y pedidos
+
+Responsable: Jose Francisco Ramirez Lopez (20231167).
 
 Rama: `feature/pedidos`
 
@@ -466,7 +472,9 @@ Frontend:
 - `pages/Carrito.jsx`
 - `pages/MisPedidos.jsx`
 
-### Integrante 4 - Administración y documentación
+### Módulo 4 - Administración y documentación
+
+Responsable: Elias Jose Alonzo Mena (20251314).
 
 Rama: `feature/admin`
 
@@ -489,7 +497,7 @@ La administración de productos utiliza los endpoints desarrollados para el mód
 
 ## 11. Scripts de configuración y datos de prueba
 
-### Cargar productos de prueba
+### Reiniciar y cargar datos de prueba
 
 Archivo: `backend/seed.js`
 
@@ -499,23 +507,25 @@ Comando:
 npm run seed
 ```
 
-El script carga cinco productos de prueba:
+El seed verifica que existan las seis fotografías en `backend/uploads/seed/` y solicita escribir el nombre de la base de datos conectada para confirmar el reinicio. Si no coincide, cancela la operación.
 
-- Laptop Lenovo IdeaPad 3.
-- Mouse Logitech G203.
-- Teclado Mecánico Redragon.
-- Audífonos HyperX Cloud.
-- Monitor Samsung 24 pulgadas.
+**Advertencia:** utilizar exclusivamente una base de datos de pruebas. Al confirmar, se eliminan todos los pedidos, productos y usuarios de esa base de datos. Mediante una transacción se insertan seis productos con fotografías y stock positivo, un administrador y un cliente con contraseñas protegidas mediante bcryptjs. Los pedidos quedan inicialmente vacíos. Se requiere MongoDB Atlas o una instalación compatible con transacciones.
 
-Utiliza `updateOne` con `$setOnInsert` y `upsert`, por lo que:
+| Producto | Precio (RD$) | Stock | Categoría |
+|---|---:|---:|---|
+| Monitor 27" HD | 9000 | 9 | computadora |
+| Teclado Mecánico | 2500 | 11 | teclado |
+| Audífonos Corsair VOID Wireless V2 Blanco | 2800 | 10 | audifonos |
+| Mouse Gamer RGB | 1500 | 20 | accesorios |
+| Laptop Core i5 | 32500 | 8 | computadora |
+| Bocina Bluetooth | 1650 | 15 | audio |
 
-- Inserta los productos que todavía no existen.
-- No duplica los productos que ya existen con el mismo nombre.
-- No elimina productos existentes.
-- No crea usuarios administradores ni clientes.
-- No elimina pedidos ni usuarios.
+Credenciales de prueba:
 
-### Crear administrador
+- Administrador: `admin@techstore.com` / `TechStoreAdmin2026!`.
+- Cliente: `cliente@techstore.com` / `TechStoreCliente2026!`.
+
+### Crear administrador adicional (opcional)
 
 Archivo: `backend/crearAdmin.js`
 
@@ -628,12 +638,13 @@ router.post(
 );
 ```
 
-Ejemplo de ruta que requiere autenticación:
+Ejemplo de ruta exclusiva de cliente:
 
 ```javascript
 router.post(
     '/',
     verificarToken,
+    verificarRol('cliente'),
     controlador
 );
 ```

@@ -11,19 +11,37 @@ const PATRON_SUBIDA = /^\d+-[a-f0-9]{12}\.[a-z]+$/;
 // Escapar caracteres especiales para usar el texto en una expresión regular
 const escaparRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Eliminar una imagen subida por la API (no toca imágenes del seed)
 const eliminarImagen = async (rutaImagen) => {
-    if (!rutaImagen || !rutaImagen.startsWith('/uploads/')) return;
+    if (!rutaImagen || !rutaImagen.startsWith('/uploads/')) {
+        return;
+    }
+
+    // Proteger las fotografías iniciales del seed.
+    if (rutaImagen.startsWith('/uploads/seed/')) {
+        return;
+    }
 
     const nombreArchivo = path.basename(rutaImagen);
 
-    if (!PATRON_SUBIDA.test(nombreArchivo)) return;
+    if (!PATRON_SUBIDA.test(nombreArchivo)) {
+        return;
+    }
+
+    // Solo eliminar archivos subidos directamente a uploads.
+    if (rutaImagen !== `/uploads/${nombreArchivo}`) {
+        return;
+    }
 
     try {
-        await fs.unlink(path.join(CARPETA_UPLOADS, nombreArchivo));
+        await fs.unlink(
+            path.join(CARPETA_UPLOADS, nombreArchivo)
+        );
     } catch (error) {
         if (error.code !== 'ENOENT') {
-            console.error('No se pudo eliminar la imagen:', error.message);
+            console.error(
+                'No se pudo eliminar la imagen:',
+                error.message
+            );
         }
     }
 };
